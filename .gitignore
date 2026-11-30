@@ -1,0 +1,13 @@
+# Competition data is proprietary (© Great Learning) — never commit it to this public repo
+*.csv
+*.pdf
+data/
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+*.pyc
+
+# macOS
+.DS_Store
