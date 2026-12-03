@@ -46,6 +46,23 @@ def run_check(make_model, X, y, fold):
     return np.array(scores), oof
 
 
+def run_check_proba(make_model, X, y, fold):
+    """Like run_check, and also returns the out-of-fold class probabilities (rows x classes, columns in
+    sorted class order 1..7)."""
+    classes = np.sort(np.unique(y))
+    oof = np.empty(len(y), dtype=int)
+    proba = np.empty((len(y), len(classes)))
+    scores = []
+    for k in range(N_FOLDS):
+        tr, va = fold != k, fold == k
+        model = make_model().fit(X[tr], y[tr])
+        assert np.array_equal(model.classes_, classes)
+        proba[va] = model.predict_proba(X[va])
+        oof[va] = classes[proba[va].argmax(axis=1)]
+        scores.append(f1_score(y[va], oof[va], average="macro"))
+    return np.array(scores), oof, proba
+
+
 def compare(scores, base_scores):
     """Mean difference to the baseline, folds won, and whether the change passes the acceptance rule
     (gain above one baseline fold-sd, or better in at least 4 of 5 folds)."""
